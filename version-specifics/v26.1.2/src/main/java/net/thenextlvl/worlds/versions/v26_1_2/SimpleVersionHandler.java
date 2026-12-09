@@ -85,6 +85,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalLong;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
@@ -518,6 +519,20 @@ public final class SimpleVersionHandler extends VersionHandler {
     @Override
     public Set<FeatureFlag> getEnabledFeatures() {
         return PaperFeatureFlagProviderImpl.fromNms(MinecraftServer.getServer().getWorldData().enabledFeatures());
+    }
+
+    @Override
+    public void setOverworldSeed(final long seed) {
+        final var server = ((CraftServer) plugin.getServer()).getServer();
+        final var settings = server.getWorldGenSettings();
+        final var updated = new WorldGenSettings(settings.options().withSeed(OptionalLong.of(seed)), settings.dimensions());
+        try {
+            final var field = MinecraftServer.class.getDeclaredField("worldGenSettings");
+            field.setAccessible(true);
+            field.set(server, updated);
+        } catch (final ReflectiveOperationException e) {
+            throw new IllegalStateException("Failed to replace the overworld seed", e);
+        }
     }
 
     @Override

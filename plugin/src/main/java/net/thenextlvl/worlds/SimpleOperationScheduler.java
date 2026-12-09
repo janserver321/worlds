@@ -19,6 +19,8 @@ import static net.thenextlvl.worlds.event.WorldActionScheduledEvent.ActionType;
 
 @NullMarked
 final class SimpleOperationScheduler implements OperationScheduler {
+    private static final Key OVERWORLD = Key.key("overworld");
+
     private final Map<Key, Operation> operations = new ConcurrentHashMap<>();
     private final WorldsPlugin plugin;
     private final Path path;
@@ -134,6 +136,9 @@ final class SimpleOperationScheduler implements OperationScheduler {
             }
             case final RegenerateOperation regenerate -> {
                 plugin.levelView().regenerate(plugin.resolveLevelDirectory(regenerate.key()), regenerate.seed());
+                // the server reads the overworld's world gen settings before any plugin is enabled,
+                // so changing the file alone is not enough, the loaded settings have to be replaced as well
+                if (regenerate.key().equals(OVERWORLD)) plugin.handler().setOverworldSeed(regenerate.seed());
                 plugin.getComponentLogger().info("Regenerated world {} using seed {}", regenerate.key(), regenerate.seed());
             }
             case final BackupRestoreOperation restore -> {

@@ -66,6 +66,16 @@ public abstract class VersionHandler {
 
     public abstract Set<FeatureFlag> getEnabledFeatures();
 
+    /**
+     * Replaces the seed of the world generation settings the server loaded for the overworld on startup.
+     * <p>
+     * The server reads the overworld's world generation settings before any plugin is enabled,
+     * so this has to be called before the overworld is loaded for the new seed to take effect.
+     *
+     * @param seed the new seed
+     */
+    public abstract void setOverworldSeed(long seed);
+
     public Optional<FoliaSupport> foliaSupport() {
         return Optional.ofNullable(foliaSupport);
     }
